@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penilaian Front Office — OJT</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#EDEFF3;
+    --card:#FFFFFF;
+    --ink:#15171C;
+    --muted:#6B7280;
+    --line:#E2E5EA;
+    --slate:#232A39;
+    --slate-2:#2F3850;
+    --accent:#2F6FED;
+    --accent-soft:#E8F0FE;
+    /* band colors */
+    --b-a:#16A34A;
+    --b-b:#2563EB;
+    --b-c:#F59E0B;
+    --b-d:#F97316;
+    --b-e:#DC2626;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(20,23,28,.06), 0 8px 24px rgba(20,23,28,.06);
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0}
+
+  /* ---------- Top bar ---------- */
+  header{
+    background:var(--slate);
+    color:#fff;
+    padding:18px 22px;
+    position:sticky;top:0;z-index:30;
+  }
+  .head-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+  .brand{display:flex;align-items:baseline;gap:12px}
+  .brand h1{font-size:19px;letter-spacing:-.3px}
+  .brand .tag{font-size:12px;color:#A8B0C2;font-weight:500;letter-spacing:.4px;text-transform:uppercase}
+  .meta{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:10px;flex:1;min-width:280px;max-width:640px}
+  .meta label{display:block;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:#9aa3b8;margin-bottom:3px;font-weight:600}
+  .meta input{
+    width:100%;background:#2C3447;border:1px solid #3a445c;color:#fff;
+    border-radius:9px;padding:7px 10px;font-size:13px;font-family:inherit;
+  }
+  .meta input::placeholder{color:#7b8499}
+  .meta input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+
+  /* ---------- Layout ---------- */
+  .wrap{max-width:1180px;margin:0 auto;padding:22px;display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start}
+  @media(max-width:920px){
+    .wrap{grid-template-columns:1fr}
+    .meta{grid-template-columns:repeat(2,1fr)}
+  }
+
+  /* ---------- Dimension cards ---------- */
+  .dim{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}
+  .dim-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .dim-head .left{display:flex;align-items:center;gap:12px;min-width:0}
+  .dim-no{font-family:'Space Grotesk';font-weight:700;font-size:13px;color:#fff;background:var(--slate-2);width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none}
+  .dim-title{font-size:15.5px;font-weight:600;font-family:'Space Grotesk'}
+  .dim-weight{font-size:11px;color:var(--muted);font-weight:600;background:#F1F3F6;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .dim-score{font-family:'Space Grotesk';font-weight:700;font-size:15px;white-space:nowrap}
+  .dim-score small{font-weight:500;font-size:11px;color:var(--muted)}
+
+  .crit{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;border-bottom:1px solid #F1F3F6;flex-wrap:wrap}
+  .crit:last-of-type{border-bottom:0}
+  .crit-label{font-size:13.5px;flex:1;min-width:160px}
+  .crit-label .hint{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .levels{display:flex;gap:6px;flex:none}
+  .lv{
+    border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:600;
+    cursor:pointer;color:#4b5160;font-family:inherit;transition:all .12s;min-width:34px;text-align:center;
+  }
+  .lv:hover{border-color:#b9c0cc}
+  .lv .num{font-family:'Space Grotesk';font-weight:700;font-size:13px;display:block}
+  .lv .nm{font-size:9.5px;letter-spacing:.2px}
+  .lv[data-on="1"]{color:#fff;border-color:transparent}
+  .lv[data-on="1"][data-v="1"]{background:var(--b-e)}
+  .lv[data-on="1"][data-v="2"]{background:var(--b-c)}
+  .lv[data-on="1"][data-v="3"]{background:var(--b-b)}
+  .lv[data-on="1"][data-v="4"]{background:var(--b-a)}
+
+  .notes{padding:12px 18px;background:#FAFBFC}
+  .notes label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:5px}
+  .notes textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-family:inherit;font-size:13px;resize:vertical;min-height:42px}
+  .notes textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+
+  /* ---------- Score panel ---------- */
+  .panel{position:sticky;top:118px}
+  @media(max-width:920px){.panel{position:static}}
+  .score-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;text-align:center}
+  .gauge{position:relative;width:180px;height:180px;margin:4px auto 8px}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .num{font-family:'Space Grotesk';font-weight:700;font-size:46px;line-height:1}
+  .gauge .of{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+  .grade-badge{display:inline-flex;align-items:center;gap:8px;font-family:'Space Grotesk';font-weight:700;font-size:15px;color:#fff;padding:6px 16px;border-radius:30px;margin-top:4px}
+  .reco{font-size:12.5px;color:#3c424f;margin-top:11px;line-height:1.4}
+  .progress{margin-top:14px;font-size:11.5px;color:var(--muted);font-weight:600}
+  .pbar{height:6px;background:#EEF0F3;border-radius:6px;overflow:hidden;margin-top:6px}
+  .pbar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+
+  .breakdown{margin-top:16px;text-align:left}
+  .bd-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:8px}
+  .bd-row .nm{flex:1;color:#3c424f}
+  .bd-bar{flex:none;width:74px;height:6px;background:#EEF0F3;border-radius:6px;overflow:hidden}
+  .bd-bar i{display:block;height:100%;width:0;transition:width .2s}
+  .bd-row .sc{font-family:'Space Grotesk';font-weight:700;font-size:12.5px;width:30px;text-align:right}
+
+  .actions{margin-top:16px;display:grid;gap:9px}
+  .btn{border:0;border-radius:10px;padding:11px;font-family:inherit;font-weight:600;font-size:13.5px;cursor:pointer;transition:filter .12s;display:flex;align-items:center;justify-content:center;gap:7px}
+  .btn:hover{filter:brightness(.96)}
+  .btn-primary{background:var(--slate);color:#fff}
+  .btn-accent{background:var(--accent);color:#fff}
+  .btn-ghost{background:#F1F3F6;color:#3c424f}
+  .btn-mini{font-size:12px;padding:8px}
+
+  .saved{margin-top:14px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+  .saved h3{font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:9px}
+  .saved-item{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:7px 0;border-top:1px solid #F1F3F6}
+  .saved-item:first-of-type{border-top:0}
+  .saved-item .who{flex:1;min-width:0}
+  .saved-item .who b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .saved-item .who span{font-size:11px;color:var(--muted)}
+  .saved-item .sc{font-family:'Space Grotesk';font-weight:700}
+  .lnk{background:none;border:0;color:var(--accent);cursor:pointer;font-size:11.5px;font-weight:600;font-family:inherit;padding:3px}
+  .empty{font-size:12px;color:var(--muted);font-style:italic}
+  .shared-note{font-size:11.5px;color:#3c424f;background:var(--accent-soft);border-radius:9px;padding:8px 10px;margin-bottom:10px;line-height:1.4}
+  .recap{font-size:12.5px;color:#3c424f;background:#F1F3F6;border-radius:9px;padding:9px 11px;margin-bottom:10px}
+  .recap b{font-family:'Space Grotesk';font-size:14px}
+
+  /* toast */
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--slate);color:#fff;padding:12px 20px;border-radius:30px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:all .25s;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .legend{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6}
+
+  /* ---------- Print ---------- */
+  @media print{
+    header{position:static;background:#fff;color:#000;border-bottom:2px solid #000;padding:0 0 12px}
+    .brand .tag{color:#555}
+    .meta input{background:#fff;border:1px solid #ccc;color:#000}
+    .meta label{color:#555}
+    body{background:#fff}
+    .wrap{display:block;padding:0;max-width:none}
+    .panel{position:static}
+    .actions,.saved,.toast,.levels .lv:hover{display:none!important}
+    .actions{display:none!important}
+    .dim,.score-card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
+    .lv{display:none}
+    .crit{padding:6px 14px}
+    .crit .levels{display:flex}
+    .crit .levels .lv[data-on="1"]{display:flex}
+    @page{margin:14mm}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-row">
+    <div class="brand">
+      <h1>Penilaian Front Office</h1>
+      <span class="tag">Form OJT &middot; Outlet</span>
+    </div>
+    <div class="meta">
+      <div><label>Nama Kandidat</label><input id="m-nama" placeholder="Nama lengkap"></div>
+      <div><label>Outlet</label><input id="m-outlet" placeholder="cth: Tebet"></div>
+      <div><label>Tanggal</label><input id="m-tgl" type="date"></div>
+      <div><label>Penilai (TL/HR)</label><input id="m-penilai" placeholder="Nama penilai"></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- LEFT: rubric -->
+  <main id="rubric"></main>
+
+  <!-- RIGHT: score panel -->
+  <aside class="panel">
+    <div class="score-card">
+      <div class="gauge">
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="78" fill="none" stroke="#EEF0F3" stroke-width="14"/>
+          <circle id="arc" cx="90" cy="90" r="78" fill="none" stroke="#2563EB" stroke-width="14"
+                  stroke-linecap="round" stroke-dasharray="490" stroke-dashoffset="490"/>
+        </svg>
+        <div class="val">
+          <div class="num" id="totalNum">0</div>
+          <div class="of">/ 100</div>
+        </div>
+      </div>
+      <div class="grade-badge" id="gradeBadge" style="background:#9aa3b8">Grade –</div>
+      <div class="reco" id="reco">Mulai menilai setiap kriteria untuk melihat skor.</div>
+
+      <div class="progress">
+        <span id="progTxt">0 dari 0 kriteria dinilai</span>
+        <div class="pbar"><i id="progBar"></i></div>
+      </div>
+
+      <div class="breakdown" id="breakdown"></div>
+
+      <div class="actions">
+        <button class="btn btn-accent" onclick="copyWA()">📋 Salin Ringkasan WhatsApp</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+        <button class="btn btn-ghost btn-mini" id="saveBtn" onclick="saveAssessment()">💾 Simpan Penilaian</button>
+        <button class="btn btn-ghost btn-mini" onclick="resetAll()">↺ Reset Form</button>
+      </div>
+
+      <div class="legend">
+        Skala: <b>1</b> Perlu Perbaikan &middot; <b>2</b> Cukup &middot; <b>3</b> Baik &middot; <b>4</b> Sangat Baik.
+        Tiap kriteria berbobot sama dalam dimensinya; skor akhir = jumlah berbobot semua dimensi.
+      </div>
+    </div>
+
+    <div class="saved" id="savedBox" style="display:none">
+      <h3>Penilaian Terkumpul · Semua Tim</h3>
+      <div class="shared-note">🔗 Semua hasil dari tim yang membuka link ini terkumpul & terlihat di sini.</div>
+      <div class="recap" id="recap"></div>
+      <div id="savedList"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LEVELS=[
+  {v:1,nm:'Perlu Perbaikan'},
+  {v:2,nm:'Cukup'},
+  {v:3,nm:'Baik'},
+  {v:4,nm:'Sangat Baik'}
+];
+
+const RUBRIC=[
+  {id:'penampilan',name:'Penampilan & Grooming',weight:15,criteria:[
+    {id:'p1',label:'Kerapian seragam & atribut',hint:'Seragam bersih, name tag, sepatu sesuai'},
+    {id:'p2',label:'Kebersihan & grooming',hint:'Rambut, kuku, wajah rapi & higienis'},
+    {id:'p3',label:'Postur & bahasa tubuh',hint:'Tegap, sikap profesional di area FO'},
+    {id:'p4',label:'Kesiapan di area kerja',hint:'Standby, tidak meninggalkan meja tanpa izin'},
+  ]},
+  {id:'komunikasi',name:'Komunikasi & Pelayanan Member',weight:25,criteria:[
+    {id:'k1',label:'Greeting & sapaan member/tamu',hint:'Menyapa lebih dulu, ramah & jelas'},
+    {id:'k2',label:'Keramahan & sikap melayani',hint:'Senyum, antusias, sopan'},
+    {id:'k3',label:'Kejelasan informasi',hint:'Membership, kelas, fasilitas, promo'},
+    {id:'k4',label:'Penanganan komplain & pertanyaan',hint:'Tenang, solutif, tahu eskalasi'},
+    {id:'k5',label:'Komunikasi telepon & follow-up',hint:'Etika telepon, tindak lanjut tepat'},
+  ]},
+  {id:'administrasi',name:'Administrasi & Sistem',weight:25,criteria:[
+    {id:'a1',label:'Penggunaan Gym Master',hint:'Input & cek data member dengan benar'},
+    {id:'a2',label:'Penggunaan Horizon',hint:'Akses & navigasi sistem lancar'},
+    {id:'a3',label:'Input & update LOG harian',hint:'Lengkap, tepat waktu, akurat'},
+    {id:'a4',label:'Akurasi data & dokumen',hint:'Registrasi, pembayaran, arsip rapi'},
+    {id:'a5',label:'Kelengkapan laporan administrasi',hint:'Sesuai standar & tenggat'},
+  ]},
+  {id:'operasional',name:'Operasional Shift & Area',weight:15,criteria:[
+    {id:'o1',label:'Pelaksanaan handover shift',hint:'Serah terima jelas & tercatat'},
+    {id:'o2',label:'Kebersihan & kerapian area FO',hint:'Meja & area depan tertata'},
+    {id:'o3',label:'Kesiapan perlengkapan kerja',hint:'Alat tulis, sistem, kelengkapan siap'},
+    {id:'o4',label:'Kepatuhan SOP operasional',hint:'Mengikuti prosedur outlet'},
+  ]},
+  {id:'kerjasama',name:'Kerjasama Tim, Sikap & Disiplin',weight:20,criteria:[
+    {id:'t1',label:'Pelaporan di WA Group',hint:'Rutin, jelas, sesuai format'},
+    {id:'t2',label:'Kerjasama dengan tim outlet',hint:'Komunikatif & saling bantu'},
+    {id:'t3',label:'Inisiatif & tanggung jawab',hint:'Proaktif, tidak menunggu disuruh'},
+    {id:'t4',label:'Kedisiplinan & kehadiran',hint:'Tepat waktu, hadir sesuai jadwal'},
+    {id:'t5',label:'Menerima arahan & feedback',hint:'Terbuka, mau memperbaiki'},
+  ]},
+];
+
+const BANDS=[
+  {min:90,grade:'A',color:'var(--b-a)',label:'Sangat Baik',reco:'Direkomendasikan lulus & siap ditempatkan.'},
+  {min:80,grade:'B',color:'var(--b-b)',label:'Baik',reco:'Lulus, siap bertugas dengan supervisi ringan.'},
+  {min:70,grade:'C',color:'var(--b-c)',label:'Cukup',reco:'Lulus bersyarat — perlu pendampingan pada area tertentu.'},
+  {min:60,grade:'D',color:'var(--b-d)',label:'Kurang',reco:'Disarankan perpanjangan OJT / pembinaan.'},
+  {min:0, grade:'E',color:'var(--b-e)',label:'Belum Memenuhi',reco:'Belum direkomendasikan lulus — perlu evaluasi ulang.'},
+];
+
+const state={ratings:{},notes:{}};
+const totalCrit=RUBRIC.reduce((s,d)=>s+d.criteria.length,0);
+
+// ---- build UI ----
+function buildRubric(){
+  const root=document.getElementById('rubric');
+  root.innerHTML=RUBRIC.map((d,i)=>`
+    <section class="dim" data-dim="${d.id}">
+      <div class="dim-head">
+        <div class="left">
+          <span class="dim-no">${i+1}</span>
+          <span class="dim-title">${d.name}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="dim-weight">Bobot ${d.weight}%</span>
+          <span class="dim-score" id="ds-${d.id}">–<small>/100</small></span>
+        </div>
+      </div>
+      ${d.criteria.map(c=>`
+        <div class="crit">
+          <div class="crit-label">${c.label}<span class="hint">${c.hint}</span></div>
+          <div class="levels">
+            ${LEVELS.map(l=>`<button class="lv" data-v="${l.v}" title="${l.nm}"
+                onclick="rate('${c.id}',${l.v})"><span class="num">${l.v}</span><span class="nm">${l.nm}</span></button>`).join('')}
+          </div>
+        </div>`).join('')}
+      <div class="notes">
+        <label>Temuan / Catatan — ${d.name}</label>
+        <textarea data-note="${d.id}" oninput="state.notes['${d.id}']=this.value" placeholder="Tulis temuan, kelebihan & kekurangan pada dimensi ini..."></textarea>
+      </div>
+    </section>`).join('');
+}
+
+function rate(critId,v){
+  state.ratings[critId]=(state.ratings[critId]===v)?undefined:v;
+  if(state.ratings[critId]===undefined) delete state.ratings[critId];
+  // update buttons
+  document.querySelectorAll(`.crit .lv`).forEach(()=>{});
+  recompute();
+}
+
+function paintButtons(){
+  RUBRIC.forEach(d=>d.criteria.forEach(c=>{
+    const sel=state.ratings[c.id];
+    document.querySelectorAll(`.lv[onclick*="'${c.id}'"]`).forEach(b=>{
+      b.dataset.on=(parseInt(b.dataset.v)===sel)?'1':'0';
+    });
+  }));
+}
+
+function dimScore(d){
+  // each criterion equal share; rating/4 of share; unrated = 0
+  const share=100/d.criteria.length;
+  let earned=0,rated=0;
+  d.criteria.forEach(c=>{
+    const r=state.ratings[c.id];
+    if(r){earned+=(r/4)*share;rated++;}
+  });
+  return {score:earned,rated,total:d.criteria.length};
+}
+
+function bandFor(score){
+  return BANDS.find(b=>score>=b.min)||BANDS[BANDS.length-1];
+}
+
+function recompute(){
+  paintButtons();
+  let total=0,ratedAll=0;
+  const bd=[];
+  RUBRIC.forEach(d=>{
+    const ds=dimScore(d);
+    total+=ds.score*(d.weight/100);
+    ratedAll+=ds.rated;
+    const el=document.getElementById('ds-'+d.id);
+    if(ds.rated>0){el.innerHTML=Math.round(ds.score)+'<small>/100</small>';}
+    else{el.innerHTML='–<small>/100</small>';}
+    bd.push({name:d.name,score:ds.score,rated:ds.rated});
+  });
+  const t=Math.round(total);
+  const band=bandFor(t);
+  const cs=getComputedStyle(document.documentElement);
+  const col=cs.getPropertyValue(band.color.replace('var(','').replace(')','')).trim();
+
+  document.getElementById('totalNum').textContent=t;
+  const arc=document.getElementById('arc');
+  const C=2*Math.PI*78;
+  arc.setAttribute('stroke-dasharray',C);
+  arc.setAttribute('stroke-dashoffset',C-(t/100)*C);
+  arc.setAttribute('stroke',col);
+
+  const gb=document.getElementById('gradeBadge');
+  gb.textContent='Grade '+band.grade+' · '+band.label;
+  gb.style.background=col;
+
+  document.getElementById('reco').textContent=
+    (ratedAll<totalCrit && ratedAll>0)
+      ? band.reco+' (selesaikan semua kriteria untuk hasil final)'
+      : (ratedAll===0 ? 'Mulai menilai setiap kriteria untuk melihat skor.' : band.reco);
+
+  document.getElementById('progTxt').textContent=`${ratedAll} dari ${totalCrit} kriteria dinilai`;
+  document.getElementById('progBar').style.width=(ratedAll/totalCrit*100)+'%';
+
+  // breakdown bars
+  document.getElementById('breakdown').innerHTML=bd.map(b=>{
+    const c=getComputedStyle(document.documentElement).getPropertyValue(bandFor(b.score).color.replace('var(','').replace(')','')).trim();
+    return `<div class="bd-row">
+      <span class="nm">${b.name}</span>
+      <span class="bd-bar"><i style="width:${b.rated?b.score:0}%;background:${b.rated?c:'#ccc'}"></i></span>
+      <span class="sc">${b.rated?Math.round(b.score):'–'}</span>
+    </div>`;
+  }).join('');
+}
+
+// ---- WhatsApp summary ----
+function val(id){return document.getElementById(id).value.trim();}
+function copyWA(){
+  let total=0,ratedAll=0;const lines=[];
+  RUBRIC.forEach(d=>{const ds=dimScore(d);total+=ds.score*(d.weight/100);ratedAll+=ds.rated;
+    lines.push(`• ${d.name}: ${ds.rated?Math.round(ds.score):'-'}`);});
+  const t=Math.round(total);const band=bandFor(t);
+  const nama=val('m-nama')||'-';const outlet=val('m-outlet')||'-';
+  const tgl=val('m-tgl')||'-';const penilai=val('m-penilai')||'-';
+
+  // gather notes as development points
+  const notes=Object.entries(state.notes).filter(([,v])=>v&&v.trim());
+  const catatan=notes.length?notes.map(([k,v])=>{
+    const nm=RUBRIC.find(d=>d.id===k).name;return `• ${nm}: ${v.trim()}`;
+  }).join('\n'):'-';
+
+  const msg=
+`📋 *Hasil Penilaian OJT Front Office*
+👤 Kandidat: ${nama}
+🏢 Outlet: ${outlet}
+📅 Tanggal: ${tgl}
+🧑‍💼 Penilai: ${penilai}
+
+⭐ *Skor Akhir: ${t}/100 — Grade ${band.grade} (${band.label})*
+${band.reco}
+
+📊 Rincian dimensi:
+${lines.join('\n')}
+
+📝 Temuan & Catatan:
+${catatan}
+
+_Detail lengkap ada di file terlampir ya 🙏_`;
+
+  navigator.clipboard.writeText(msg).then(
+    ()=>toast('Ringkasan WhatsApp disalin ✅'),
+    ()=>{toast('Gagal menyalin — coba lagi');}
+  );
+}
+
+// ---- storage (graceful if unavailable) ----
+const hasStore=(typeof window!=='undefined' && window.storage && typeof window.storage.set==='function');
+async function saveAssessment(){
+  if(!hasStore){toast('Simpan tak tersedia — pakai Cetak/PDF');return;}
+  const nama=val('m-nama')||'Tanpa nama';
+  let total=0;RUBRIC.forEach(d=>{total+=dimScore(d).score*(d.weight/100);});
+  const rec={
+    id:'fo:'+Date.now(),
+    nama,outlet:val('m-outlet'),tgl:val('m-tgl'),penilai:val('m-penilai'),
+    ratings:state.ratings,notes:state.notes,score:Math.round(total),saved:new Date().toISOString()
+  };
+  try{await window.storage.set(rec.id,JSON.stringify(rec),true);toast('Penilaian disimpan & dibagikan 💾');loadSaved();}
+  catch(e){toast('Gagal menyimpan');}
+}
+async function loadSaved(){
+  if(!hasStore){document.getElementById('saveBtn').style.display='none';return;}
+  try{
+    const res=await window.storage.list('fo:',true);
+    const keys=(res&&res.keys)||[];
+    const box=document.getElementById('savedBox');
+    const list=document.getElementById('savedList');
+    if(!keys.length){box.style.display='none';return;}
+    box.style.display='block';
+    const items=[];
+    for(const k of keys){try{const r=await window.storage.get(k,true);if(r)items.push(JSON.parse(r.value));}catch(e){}}
+    items.sort((a,b)=>b.saved.localeCompare(a.saved));
+    const avg=items.length?Math.round(items.reduce((s,i)=>s+i.score,0)/items.length):0;
+    document.getElementById('recap').innerHTML=`<b>${items.length}</b> penilaian terkumpul · rata-rata skor <b>${avg}</b>`;
+    list.innerHTML=items.map(it=>{
+      const band=bandFor(it.score);const c=getComputedStyle(document.documentElement).getPropertyValue(band.color.replace('var(','').replace(')','')).trim();
+      return `<div class="saved-item">
+        <span class="sc" style="color:${c}">${it.score}</span>
+        <span class="who"><b>${it.nama}</b><span>${it.outlet||'-'} · ${it.penilai||'-'} · ${it.tgl||'-'}</span></span>
+        <button class="lnk" onclick="loadRec('${it.id}')">Buka</button>
+        <button class="lnk" style="color:#DC2626" onclick="delRec('${it.id}')">Hapus</button>
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+async function loadRec(id){
+  try{const r=await window.storage.get(id,true);if(!r)return;const it=JSON.parse(r.value);
+    document.getElementById('m-nama').value=it.nama||'';
+    document.getElementById('m-outlet').value=it.outlet||'';
+    document.getElementById('m-tgl').value=it.tgl||'';
+    document.getElementById('m-penilai').value=it.penilai||'';
+    state.ratings=it.ratings||{};state.notes=it.notes||{};
+    RUBRIC.forEach(d=>{const ta=document.querySelector(`textarea[data-note="${d.id}"]`);if(ta)ta.value=state.notes[d.id]||'';});
+    recompute();toast('Penilaian dimuat');window.scrollTo({top:0,behavior:'smooth'});
+  }catch(e){}
+}
+async function delRec(id){if(!confirm('Hapus penilaian ini?'))return;try{await window.storage.delete(id,true);loadSaved();toast('Dihapus');}catch(e){}}
+
+function resetAll(){
+  if(!confirm('Kosongkan seluruh form?'))return;
+  state.ratings={};state.notes={};
+  ['m-nama','m-outlet','m-tgl','m-penilai'].forEach(i=>document.getElementById(i).value='');
+  document.querySelectorAll('textarea[data-note]').forEach(t=>t.value='');
+  recompute();toast('Form dikosongkan');
+}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+
+// init
+buildRubric();
+document.getElementById('m-tgl').valueAsDate=new Date();
+recompute();
+loadSaved();
+</script>
+</body>
+</html>
